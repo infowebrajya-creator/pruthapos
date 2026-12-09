@@ -2255,11 +2255,11 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
       </header>
 
       {/* Main Full-Width Workspace Container */}
-      <div className="flex-grow flex flex-col overflow-hidden">
+      <div className="flex-grow flex flex-col min-h-0 overflow-hidden">
 
         {/* Core Main Sheet Content Scroll area */}
-        <main className={`flex-1 ${activeTab === "pos" ? "overflow-y-auto lg:overflow-hidden" : "overflow-y-auto"} p-3 sm:p-4 lg:p-3.5 pb-36 lg:pb-3.5 bg-[#F8F9FA] lg:bg-[#F3F6FA]`}>
-          <div className={`mx-auto ${activeTab === "pos" ? "max-w-[1680px] w-full lg:h-full space-y-3 sm:space-y-3" : "max-w-6xl w-full space-y-6"}`}>
+        <main className={`flex-1 min-h-0 ${activeTab === "pos" ? "overflow-y-auto lg:overflow-hidden" : "overflow-y-auto"} p-3 sm:p-4 lg:p-3.5 pb-36 lg:pb-3.5 bg-[#F8F9FA] lg:bg-[#F3F6FA]`}>
+          <div className={`mx-auto ${activeTab === "pos" ? "max-w-[1680px] w-full lg:h-full lg:min-h-0" : "max-w-6xl w-full space-y-6"}`}>
 
             {/* TAB CONTENT: MOBILE 2.0 MORE & SETTINGS HUB */}
             {activeTab === "more" && (
@@ -2644,7 +2644,7 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
 
             {/* TAB CONTENT: POS BILLING PORTAL */}
             {activeTab === "pos" && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3 sm:space-y-4">
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="lg:h-full lg:min-h-0 space-y-3 sm:space-y-4 lg:space-y-0">
                 <PosBillingPortal
                   menuItems={menuItems}
                   orders={orders}
