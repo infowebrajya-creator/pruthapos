@@ -3,16 +3,16 @@ import { menuItems as defaultMenuItems, reviews as defaultReviews, categories as
 import { createClient } from "@supabase/supabase-js";
 import { RealtimeHub } from "./realtimeHub";
 
-// Load configuration with broad support for multiple environments
+// Load configuration with broad support for multiple environments + Prutha's Cafe public fallback for Vercel
 const anyMeta = import.meta as any;
 const rawSupabaseUrl = anyMeta.env?.VITE_SUPABASE_URL || 
                        anyMeta.env?.NEXT_PUBLIC_SUPABASE_URL || 
-                       "";
+                       "https://nasccqkadwmfcajgecfs.supabase.co";
 
 const rawSupabaseKey = anyMeta.env?.VITE_SUPABASE_ANON_KEY || 
                        anyMeta.env?.NEXT_PUBLIC_SUPABASE_ANON_KEY || 
                        anyMeta.env?.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-                       "";
+                       "sb_publishable_z98MxzP9Yw3ePFmdVPrDpA_Y8boqwV0";
 
 export const isSupabaseConfigured = Boolean(rawSupabaseUrl && rawSupabaseKey);
 export const supabase = createClient(
@@ -2344,9 +2344,19 @@ export class LocalDB {
       console.warn("[SUPABASE ORDER INSERT] Circuit breaker open. Storing order in local cache for background sync.");
     } else {
       try {
-        const { error, status } = await supabase
+        let { error, status } = await supabase
           .from("orders")
           .insert(payload);
+
+        // If customer phone or another device collided on SR-1 (409 / 23505 duplicate key), retry once with a unique ID
+        if (error && (status === 409 || error.code === "23505" || (error.message || "").toLowerCase().includes("duplicate"))) {
+          const uniqueId = `SR-${nextBillNo}-${Math.floor(1000 + Math.random() * 9000)}`;
+          fullOrder.id = uniqueId;
+          payload.id = uniqueId;
+          const retryRes = await supabase.from("orders").insert(payload);
+          error = retryRes.error;
+          status = retryRes.status;
+        }
 
         if (error) {
           SupabaseCircuitBreaker.checkError(status, error);

@@ -114,7 +114,7 @@ export default function OrderModal({ quickAddItems }: OrderModalProps) {
         quantity: entry.quantity,
       }));
 
-      const order = LocalDB.addOrder({
+      const order = await LocalDB.apiAddOrder({
         customerName: customerName.trim(),
         phoneNumber: customerPhone.trim(),
         email: customerEmail.trim() || 'guest@pruthacafe.com',
