@@ -1,0 +1,301 @@
+import { WebsiteMenuItem } from "../context/WebsiteCartContext";
+
+export const WEBSITE_MENU_ITEMS: WebsiteMenuItem[] = [
+  {
+    "id": "margherita-pizza",
+    "slug": "margherita-pizza",
+    "title": "Margherita Pizza",
+    "category": "Pizzas",
+    "price": 266,
+    "imageUrl": "/assets/menu/margherita-pizza.png",
+    "description": "Homemade crust topped with rich tomato sauce, melted mozzarella & fresh basil.",
+    "isAvailable": true,
+    "sortOrder": 1
+  },
+  {
+    "id": "onion-capsicum-pizza",
+    "slug": "onion-capsicum-pizza",
+    "title": "Onion Capsicum Pizza",
+    "category": "Pizzas",
+    "price": 279,
+    "imageUrl": "/assets/menu/margherita-pizza.png",
+    "description": "Crisp onions and crunchy capsicum over our signature cheesy homemade base.",
+    "isAvailable": true,
+    "sortOrder": 2
+  },
+  {
+    "id": "paneer-onion-pizza",
+    "slug": "paneer-onion-pizza",
+    "title": "Paneer Onion Pizza",
+    "category": "Pizzas",
+    "price": 293,
+    "imageUrl": "/assets/menu/paneer-pizza.png",
+    "description": "Soft marinated paneer cubes paired with caramelized onions and mozzarella.",
+    "isAvailable": true,
+    "sortOrder": 3
+  },
+  {
+    "id": "cheese-corn-pizza",
+    "slug": "cheese-corn-pizza",
+    "title": "Cheese Corn Pizza",
+    "category": "Pizzas",
+    "price": 307,
+    "imageUrl": "/assets/menu/margherita-pizza.png",
+    "description": "Sweet golden corn kernels blanketed in gooey melted cheese on homemade dough.",
+    "isAvailable": true,
+    "sortOrder": 4
+  },
+  {
+    "id": "peri-peri-veg-pizza",
+    "slug": "peri-peri-veg-pizza",
+    "title": "Peri Peri Veg Pizza",
+    "category": "Pizzas",
+    "price": 349,
+    "imageUrl": "/assets/menu/paneer-pizza.png",
+    "description": "Zesty peri-peri spiced veggies, bell peppers, and jalapenos with extra cheese.",
+    "isAvailable": true,
+    "sortOrder": 5
+  },
+  {
+    "id": "peppy-tandoori-paneer-pizza",
+    "slug": "peppy-tandoori-paneer-pizza",
+    "title": "Peppy / Tandoori Paneer Pizza",
+    "category": "Pizzas",
+    "price": 377,
+    "imageUrl": "/assets/menu/paneer-pizza.png",
+    "description": "Smoky tandoori-spiced paneer, red paprika, and crisp capsicum on a golden crust.",
+    "isAvailable": true,
+    "sortOrder": 6
+  },
+  {
+    "id": "four-cheese-pizza",
+    "slug": "four-cheese-pizza",
+    "title": "Four Cheese Pizza",
+    "category": "Pizzas",
+    "price": 399,
+    "imageUrl": "/assets/hero/pizza-pull.png",
+    "description": "Indulgent blend of mozzarella, cheddar, parmesan & cream cheese on homemade crust.",
+    "isAvailable": true,
+    "sortOrder": 7
+  },
+  {
+    "id": "neapolitan-pizza",
+    "slug": "neapolitan-pizza",
+    "title": "Neapolitan Pizza",
+    "category": "Pizzas",
+    "price": 349,
+    "imageUrl": "/assets/menu/margherita-pizza.png",
+    "description": "Artisanal thin-crust Neapolitan style with San Marzano style sauce & basil.",
+    "isAvailable": true,
+    "sortOrder": 8
+  },
+  {
+    "id": "veg-burger",
+    "slug": "veg-burger",
+    "title": "Veg Burger",
+    "category": "Burgers & Sandwiches",
+    "price": 139,
+    "imageUrl": "/assets/menu/paneer-pizza.png",
+    "description": "Crispy herb-spiced veg patty, fresh lettuce, tomato, and creamy house sauce.",
+    "isAvailable": true,
+    "sortOrder": 9
+  },
+  {
+    "id": "veg-grilled-sandwich",
+    "slug": "veg-grilled-sandwich",
+    "title": "Veg Grilled Sandwich",
+    "category": "Burgers & Sandwiches",
+    "price": 139,
+    "imageUrl": "/assets/menu/paneer-pizza.png",
+    "description": "Golden toasted sandwich packed with fresh garden veggies and mint-cheese spread.",
+    "isAvailable": true,
+    "sortOrder": 10
+  },
+  {
+    "id": "nutella-chocolate-sandwich",
+    "slug": "nutella-chocolate-sandwich",
+    "title": "Nutella Chocolate Sandwich",
+    "category": "Burgers & Sandwiches",
+    "price": 181,
+    "imageUrl": "/assets/menu/paneer-pizza.png",
+    "description": "Warm grilled bread generously layered with rich, gooey Nutella hazelnut spread.",
+    "isAvailable": true,
+    "sortOrder": 11
+  },
+  {
+    "id": "veg-whopper-burger",
+    "slug": "veg-whopper-burger",
+    "title": "Veg Whopper Burger",
+    "category": "Burgers & Sandwiches",
+    "price": 209,
+    "imageUrl": "/assets/menu/paneer-pizza.png",
+    "description": "Double-stacked crispy veg patties, melted cheese slice, and smoky signature mayo.",
+    "isAvailable": true,
+    "sortOrder": 12
+  },
+  {
+    "id": "tandoori-paneer-sandwich",
+    "slug": "tandoori-paneer-sandwich",
+    "title": "Tandoori Paneer Sandwich",
+    "category": "Burgers & Sandwiches",
+    "price": 189,
+    "imageUrl": "/assets/menu/paneer-pizza.png",
+    "description": "Char-grilled tandoori paneer filling with onions and melted cheese.",
+    "isAvailable": true,
+    "sortOrder": 13
+  },
+  {
+    "id": "cheese-corn-sandwich",
+    "slug": "cheese-corn-sandwich",
+    "title": "Cheese Corn Sandwich",
+    "category": "Burgers & Sandwiches",
+    "price": 169,
+    "imageUrl": "/assets/menu/paneer-pizza.png",
+    "description": "Creamy sweet corn and melted mozzarella grilled to crispy golden perfection.",
+    "isAvailable": true,
+    "sortOrder": 14
+  },
+  {
+    "id": "salted-fries",
+    "slug": "salted-fries",
+    "title": "Salted Fries",
+    "category": "Snacks & Sides",
+    "price": 111,
+    "imageUrl": "/assets/hero/pizza-pull.png",
+    "description": "Crisp golden potato fries lightly tossed in sea salt.",
+    "isAvailable": true,
+    "sortOrder": 15
+  },
+  {
+    "id": "potato-chilli-garlic-pops",
+    "slug": "potato-chilli-garlic-pops",
+    "title": "Potato Chilli Garlic Pops",
+    "category": "Snacks & Sides",
+    "price": 125,
+    "imageUrl": "/assets/hero/pizza-pull.png",
+    "description": "Bite-sized crispy potato pops infused with bold chilli and roasted garlic.",
+    "isAvailable": true,
+    "sortOrder": 16
+  },
+  {
+    "id": "veg-crispy-nuggets",
+    "slug": "veg-crispy-nuggets",
+    "title": "Veg Crispy Nuggets [6 pcs]",
+    "category": "Snacks & Sides",
+    "price": 139,
+    "imageUrl": "/assets/hero/pizza-pull.png",
+    "description": "Six crunchy golden vegetable nuggets served with house dipping sauce.",
+    "isAvailable": true,
+    "sortOrder": 17
+  },
+  {
+    "id": "cheese-corn-nuggets",
+    "slug": "cheese-corn-nuggets",
+    "title": "Cheese Corn Nuggets [6 pcs]",
+    "category": "Snacks & Sides",
+    "price": 153,
+    "imageUrl": "/assets/hero/pizza-pull.png",
+    "description": "Bajaj Nagar fan-favorite! Crispy golden nuggets bursting with melted cheese & corn.",
+    "isAvailable": true,
+    "sortOrder": 18
+  },
+  {
+    "id": "jalapeno-cheese-pops",
+    "slug": "jalapeno-cheese-pops",
+    "title": "Jalapeno Cheese Pops",
+    "category": "Snacks & Sides",
+    "price": 162,
+    "imageUrl": "/assets/hero/pizza-pull.png",
+    "description": "Spicy jalapeno and molten cheese bites fried to an irresistible crunch.",
+    "isAvailable": true,
+    "sortOrder": 19
+  },
+  {
+    "id": "peri-peri-fries",
+    "slug": "peri-peri-fries",
+    "title": "Peri Peri Fries",
+    "category": "Snacks & Sides",
+    "price": 135,
+    "imageUrl": "/assets/hero/pizza-pull.png",
+    "description": "Crispy fries dusted with our tangy, fiery peri-peri spice blend.",
+    "isAvailable": true,
+    "sortOrder": 20
+  },
+  {
+    "id": "veg-momos",
+    "slug": "veg-momos",
+    "title": "Veg Momos",
+    "category": "Snacks & Sides",
+    "price": 149,
+    "imageUrl": "/assets/hero/pizza-pull.png",
+    "description": "Steamed or crispy vegetable dumplings served with fiery red chilli chutney.",
+    "isAvailable": true,
+    "sortOrder": 21
+  },
+  {
+    "id": "oreo-thick-shake",
+    "slug": "oreo-thick-shake",
+    "title": "Oreo Thick Shake",
+    "category": "Beverages",
+    "price": 169,
+    "imageUrl": "/assets/hero/iced-coffee.webp",
+    "description": "Creamy velvety milkshake blended with crushed Oreo cookies and chocolate drizzle.",
+    "isAvailable": true,
+    "sortOrder": 22
+  },
+  {
+    "id": "cad-b-thick-shake",
+    "slug": "cad-b-thick-shake",
+    "title": "Cad-B Thick Shake",
+    "category": "Beverages",
+    "price": 179,
+    "imageUrl": "/assets/hero/iced-coffee.webp",
+    "description": "Rich, ultra-thick Belgian-style chocolate shake topped with cocoa nibs.",
+    "isAvailable": true,
+    "sortOrder": 23
+  },
+  {
+    "id": "cold-coffee-frappe",
+    "slug": "cold-coffee-frappe",
+    "title": "Cold Coffee / Frappe",
+    "category": "Beverages",
+    "price": 149,
+    "imageUrl": "/assets/hero/iced-coffee.webp",
+    "description": "Chilled, frothy café-style cold coffee blended to smooth perfection.",
+    "isAvailable": true,
+    "sortOrder": 24
+  },
+  {
+    "id": "virgin-mojito",
+    "slug": "virgin-mojito",
+    "title": "Virgin Mojito",
+    "category": "Beverages",
+    "price": 129,
+    "imageUrl": "/assets/hero/iced-coffee.webp",
+    "description": "Refreshing muddled fresh mint, tangy lime, and sparkling soda over ice.",
+    "isAvailable": true,
+    "sortOrder": 25
+  },
+  {
+    "id": "vnit-solo-hangout-combo",
+    "slug": "vnit-solo-hangout-combo",
+    "title": "VNIT Solo Hangout Combo",
+    "category": "Student Combos",
+    "price": 249,
+    "imageUrl": "/assets/menu/paneer-pizza.png",
+    "description": "Veg Burger + Salted Fries + Virgin Mojito. Built for post-lecture cravings!",
+    "isAvailable": true,
+    "sortOrder": 26
+  },
+  {
+    "id": "squad-pizza-nuggets-combo",
+    "slug": "squad-pizza-nuggets-combo",
+    "title": "Squad Pizza & Nuggets Combo",
+    "category": "Student Combos",
+    "price": 549,
+    "imageUrl": "/assets/hero/pizza-pull.png",
+    "description": "Margherita Pizza + Cheese Corn Nuggets [6 pcs] + 2 Cold Coffees.",
+    "isAvailable": true,
+    "sortOrder": 27
+  }
+];

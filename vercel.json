@@ -1,0 +1,48 @@
+{
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
+        { "key": "Content-Type", "value": "application/javascript; charset=utf-8" },
+        { "key": "Service-Worker-Allowed", "value": "/" }
+      ]
+    },
+    {
+      "source": "/manifest.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/manifest+json; charset=utf-8" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    },
+    {
+      "source": "/manifest.webmanifest",
+      "headers": [
+        { "key": "Content-Type", "value": "application/manifest+json; charset=utf-8" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/download/windows",
+      "destination": "https://github.com/infowebrajya-creator/xingswebrajyapos1/releases/latest/download/WEBRAJYA-POS-Setup.exe",
+      "permanent": false
+    },
+    {
+      "source": "/download",
+      "destination": "https://github.com/infowebrajya-creator/xingswebrajyapos1/releases/latest/download/WEBRAJYA-POS-Setup.exe",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    { "source": "/(.*)/assets/(.*)", "destination": "/assets/$2" },
+    { "source": "/(.*)/sw.js", "destination": "/sw.js" },
+    { "source": "/(.*)/manifest.json", "destination": "/manifest.json" },
+    { "source": "/(.*)/manifest.webmanifest", "destination": "/manifest.webmanifest" },
+    { "source": "/(.*)/favicon.png", "destination": "/favicon.png" },
+    { "source": "/(.*)/logo.svg", "destination": "/logo.svg" },
+    { "source": "/(.*)/apple-touch-icon.png", "destination": "/apple-touch-icon.png" },
+    { "source": "/(.*)", "destination": "/" }
+  ]
+}

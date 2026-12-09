@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>PRUTHA'S CAFE POS | Restaurant Control Hub</title>
+    <meta name="description" content="PRUTHA'S CAFE POS - Fast, reliable restaurant point of sale and kitchen control application." />
+    <meta property="og:title" content="PRUTHA'S CAFE POS | Restaurant Control Hub" />
+    <meta property="og:description" content="PRUTHA'S CAFE POS - Fast, reliable restaurant point of sale and kitchen control application." />
+    <meta name="keywords" content="PRUTHA'S CAFE POS, Restaurant POS, Cloud Billing, Kitchen Display System" />
+    
+    <!-- PWA & Mobile Web App Manifest -->
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#0C1B33" />
+    <meta name="msapplication-TileColor" content="#0C1B33" />
+
+    <!-- iOS / Safari Web App Capabilities -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="WebRajya POS" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <!-- Favicon & Icons -->
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="shortcut icon" href="/favicon.png" />
+    
+    <!-- SoftwareApplication Schema -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "PRUTHA'S CAFE POS",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Android, iOS, iPadOS, Windows, macOS, Linux"
+    }
+    </script>
+
+    <!-- Service Worker Registration for PWA Installability (Production HTTP/HTTPS only) -->
+    <script>
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        var isLocalDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        if (isLocalDev) {
+          navigator.serviceWorker.getRegistrations().then(function(regs) {
+            regs.forEach(function(reg) { reg.unregister(); });
+          });
+          if ('caches' in window) {
+            caches.keys().then(function(keys) {
+              keys.forEach(function(k) { caches.delete(k); });
+            });
+          }
+        } else {
+          window.addEventListener('load', function() {
+            navigator.serviceWorker.register('/sw.js', { scope: '/' })
+              .then(function(registration) {
+                console.log('[PWA] Service Worker registered with scope:', registration.scope);
+              })
+              .catch(function(error) {
+                console.warn('[PWA] Service Worker registration failed:', error);
+              });
+          });
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

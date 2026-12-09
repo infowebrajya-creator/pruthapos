@@ -1,0 +1,241 @@
+@import url('https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", Georgia, Cambria, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-script: "Gaegu", cursive, sans-serif;
+  --color-cream: #FDFBF7;
+  --color-espresso: #2B2118;
+  --color-espressoDark: #1F1710;
+  --color-espressoHover: #3D2F23;
+  --color-terracotta: #D95D39;
+  --color-terracottaHover: #C24D2B;
+  --color-basil: #2D6A4F;
+  --color-pos-navy: #14213D;
+  --color-pos-orange: #E58145;
+  --color-pos-blue: #2563EB;
+  --color-pos-bg: #F8F9FA;
+  --color-pos-text: #171717;
+  --color-pos-muted: #777777;
+  --color-pos-success: #10B981;
+  --color-pos-danger: #EF4444;
+  --color-pos-border: #E5E7EB;
+  --shadow-glass: 0 20px 45px -15px rgba(44, 30, 22, 0.18);
+  --shadow-pill: 0 8px 20px -4px rgba(44, 30, 22, 0.25);
+}
+
+/* Custom Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FAF9F5;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #e4e2db;
+  border-radius: 99px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #d4af37;
+}
+
+/* Scrollbar Utility to hide bars completely */
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+  width: 0 !important;
+  height: 0 !important;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+  -webkit-overflow-scrolling: touch; /* smooth touch scrolling on iOS and macOS WebKit */
+}
+
+/* Premium Printing Styles for Bills & Thermal Receipts */
+@media print {
+  /* Ensure backgrounds and exact colors are printed */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Hide everything on the page by default to prevent leaking page content */
+  body * {
+    visibility: hidden !important;
+  }
+
+  /* Selectively show ONLY the elements marked as print-area and their children */
+  .print-area, .print-area * {
+    visibility: visible !important;
+  }
+
+  /* Format and position the print-area to take up the entire page cleanly */
+  .print-area {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 15px !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    border-radius: 0 !important;
+  }
+
+  /* Explicitly hide buttons, overlays, and other controls labeled as no-print */
+  .no-print, .no-print * {
+    display: none !important;
+    visibility: hidden !important;
+  }
+}
+
+/* =========================================================================
+   CAFE WEBSITE STOREFRONT ANIMATIONS & UTILITIES
+   ========================================================================= */
+.website-root {
+  background-color: #FDFBF7;
+  color: #2B2118;
+  overflow-x: hidden;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes springFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(32px) scale(0.96);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.005);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-spring-up {
+  animation: springFadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.delay-100 { animation-delay: 0.1s; }
+.delay-200 { animation-delay: 0.2s; }
+.delay-300 { animation-delay: 0.3s; }
+
+@keyframes floatLeftCard {
+  0%, 100% { transform: translate3d(var(--px-left, 0px), calc(var(--py-left, 0px) + 0px), 0) rotate(-7deg); }
+  50% { transform: translate3d(var(--px-left, 0px), calc(var(--py-left, 0px) - 14px), 0) rotate(-4.5deg); }
+}
+
+@keyframes floatRightCard {
+  0%, 100% { transform: translate3d(var(--px-right, 0px), calc(var(--py-right, 0px) + 0px), 0) rotate(7deg); }
+  50% { transform: translate3d(var(--px-right, 0px), calc(var(--py-right, 0px) - 16px), 0) rotate(4.5deg); }
+}
+
+.hero-float-left {
+  animation: floatLeftCard 5.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.hero-float-right {
+  animation: floatRightCard 5.8s ease-in-out infinite 0.6s;
+  will-change: transform;
+}
+
+@keyframes trailCardLifecycle {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.25) rotate(var(--start-rot, -8deg));
+  }
+  22% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--dx, 0px) * 0.4), calc(-50% + var(--dy, 0px) * 0.4)) scale(1.04) rotate(var(--end-rot, 4deg));
+  }
+  68% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) scale(1) rotate(var(--end-rot, 4deg));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px) + 28px)) scale(0.68) rotate(var(--end-rot, 4deg));
+  }
+}
+
+.trail-spawn-card {
+  position: absolute;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: trailCardLifecycle 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes menuPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.86) translateY(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.menu-card-enter {
+  animation: menuPop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#fullscreen-nav {
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), clip-path 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  clip-path: circle(0% at calc(100% - 3rem) 2.5rem);
+  pointer-events: none;
+  opacity: 0;
+}
+
+#fullscreen-nav.open {
+  clip-path: circle(150% at calc(100% - 3rem) 2.5rem);
+  pointer-events: auto;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
