@@ -121,10 +121,9 @@ export default function PosBillingPortal({
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<string>("All");
 
-  // Register View Mode: "search" on desktop, "grid" (visual tap-to-add) on mobile
-  const [posViewMode, setPosViewMode] = useState<"search" | "grid">(() =>
-    typeof window !== "undefined" && window.innerWidth < 1024 ? "grid" : "search"
-  );
+  // Register View Mode: "grid" by default on both desktop & mobile, with "search" (Speed Search) toggleable
+  const [posViewMode, setPosViewMode] = useState<"search" | "grid">("grid");
+  const [desktopTableFilter, setDesktopTableFilter] = useState<"all" | "dining" | "parcel">("all");
   const [showMobileCartDrawer, setShowMobileCartDrawer] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState<number>(0);
 
@@ -1588,172 +1587,7 @@ export default function PosBillingPortal({
 
 
   return (
-    <div className="space-y-2 w-full text-xs font-sans text-stone-700" id="pos-billing-portal">
-      {/* 1. Header Navigation Bar (Desktop Compact, hidden on mobile to keep catalog at top) */}
-      <div className="hidden lg:flex bg-white px-3 py-1.5 rounded-xl border border-stone-200 shadow-2xs flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="p-1 bg-emerald-50 rounded-md text-emerald-700 border border-emerald-200/60">
-            <Calculator className="w-3.5 h-3.5" />
-          </span>
-          <h3 className="text-xs font-serif font-bold text-stone-900 uppercase tracking-wide">
-            Active Register
-          </h3>
-          <span className="text-[10px] text-stone-400 hidden lg:inline font-mono">
-            • Rapid Order Invoicing & Billing
-          </span>
-          <div
-            className="ml-2 px-2.5 py-0.5 rounded-lg text-[10px] font-bold font-mono flex items-center gap-1.5 border bg-emerald-50 text-emerald-800 border-emerald-300 shadow-2xs"
-            title="Dining tables overview"
-          >
-            <Layers className="w-3 h-3 text-emerald-600" />
-            <span>Tables ({tables.length})</span>
-            <span className="bg-emerald-600 text-white text-[8px] px-1.5 py-0.2 rounded-full">
-              {tables.filter(t => t.status === "Occupied").length} active
-            </span>
-          </div>
-        </div>
-
-        {/* Controller selectors */}
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          {/* JSPrintManager Live Connection & Printer Status Indicator */}
-          {jspmStatus.isConnected && jspmStatus.code === 0 && JSPrintManagerService.isConnected() ? (
-            <div
-              title={`JSPrintManager Connected • Direct Thermal Spooling Active${detectedPrinterName ? ` • Printer: ${detectedPrinterName}` : ""}`}
-              className="px-2 py-0.5 rounded-lg flex items-center gap-1.5 border bg-emerald-50 text-emerald-800 border-emerald-200 shadow-2xs select-none"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <Printer className="w-3 h-3 text-emerald-600" />
-              <span className="font-mono text-[9px] font-bold uppercase">
-                JSPM Connected {detectedPrinterName ? `(${detectedPrinterName})` : ""}
-              </span>
-            </div>
-          ) : jspmStatus.code === 5 || jspmStatus.statusString === "CERTIFICATE_ERROR" ? (
-            <button
-              type="button"
-              onClick={handleReconnect}
-              title="JSPrintManager certificate requires trust. Click to retry connection."
-              className="px-2 py-0.5 rounded-lg flex items-center gap-1 border bg-amber-50 text-amber-800 border-amber-300 shadow-2xs hover:bg-amber-100 transition-colors cursor-pointer"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-              <Printer className="w-3 h-3 text-amber-600" />
-              <span className="font-mono text-[9px] font-bold uppercase">
-                Cert Trust Req.
-              </span>
-            </button>
-          ) : jspmStatus.isBlocked || jspmStatus.code === 2 ? (
-            <button
-              type="button"
-              onClick={handleReconnect}
-              title="web-pos-1.vercel.app is blocked in JSPrintManager Sites Manager. Click to retry."
-              className="px-2 py-0.5 rounded-lg flex items-center gap-1 border bg-rose-50 text-rose-800 border-rose-200 shadow-2xs hover:bg-rose-100 transition-colors cursor-pointer"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-              <Printer className="w-3 h-3 text-rose-600" />
-              <span className="font-mono text-[9px] font-bold uppercase">
-                JSPM Blocked
-              </span>
-            </button>
-          ) : jspmStatus.code === 3 ? (
-            <div
-              title="Waiting for user response in JSPrintManager client"
-              className="px-2 py-0.5 rounded-lg flex items-center gap-1 border bg-blue-50 text-blue-800 border-blue-200 shadow-2xs select-none"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping" />
-              <Printer className="w-3 h-3 text-blue-600" />
-              <span className="font-mono text-[9px] font-bold uppercase">
-                Approval Req.
-              </span>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={handleReconnect}
-              title={jspmStatus.hint || "JSPrintManager is not running or disconnected. Click to reconnect."}
-              className="px-2 py-0.5 rounded-lg flex items-center gap-1 border bg-stone-100 text-stone-600 border-stone-200 shadow-2xs hover:bg-stone-150 transition-colors cursor-pointer"
-            >
-              <span className={`w-1.5 h-1.5 rounded-full ${isReconnecting ? "bg-amber-500 animate-ping" : "bg-stone-400"}`} />
-              <Printer className="w-3 h-3 text-stone-400" />
-              <span className="font-mono text-[9px] font-bold uppercase">
-                {isReconnecting ? "Connecting..." : "JSPM Disconnected"}
-              </span>
-            </button>
-          )}
-
-          {/* Transfer Table Quick Action (Only for Dine-In) */}
-          {orderType === "dine-in" && (
-            <button
-              type="button"
-              onClick={() => {
-                if (!selectedTable) {
-                  alert("Please choose a table first to initiate a table transfer.");
-                  return;
-                }
-                executeWithPermission(
-                  "pos.transfer_table",
-                  {
-                    actionType: "edit_price",
-                    title: "Table Transfer Authorization",
-                    description: `Authorize table relocation and transfer of active orders for Table ${selectedTable || 'Active'}`
-                  },
-                  () => {
-                    setTransferSourceTable(selectedTable || null);
-                    setTransferSourceOrder(activeOrderForSelectedTable || null);
-                    setShowTransferModal(true);
-                  }
-                );
-              }}
-              className="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-lg flex items-center gap-1 font-mono text-[9px] font-bold uppercase transition-all cursor-pointer shadow-xs"
-              title="Transfer Table / Switch Table Order"
-            >
-              <ArrowRightLeft className="w-3 h-3 text-amber-700" />
-              <span>Transfer Table</span>
-            </button>
-          )}
-
-          {/* Split Bill & Multi-Payment Settlement */}
-          <button
-            type="button"
-            onClick={() => {
-              const target = (orderType === "dine-in" && activeOrderForSelectedTable)
-                ? activeOrderForSelectedTable
-                : orders.find(o => o.orderStatus !== "Delivered" && o.orderStatus !== "Cancelled");
-              if (target) {
-                executeWithPermission(
-                  "pos.split_bill",
-                  {
-                    actionType: "edit_price",
-                    title: "Split Bill Authorization",
-                    description: `Authorize multi-tender splitting and partial settlements for Bill #${target.id}`
-                  },
-                  () => {
-                    setSplitTargetOrder(target);
-                    setShowSplitModal(true);
-                  }
-                );
-              } else {
-                alert("Please select a table with an active order or select an active order to split.");
-              }
-            }}
-            className="bg-[#d4af37]/15 hover:bg-[#d4af37]/25 text-[#886915] dark:text-[#d4af37] border border-[#d4af37]/40 px-2 py-0.5 rounded-lg flex items-center gap-1 font-mono text-[9px] font-bold uppercase transition-all cursor-pointer shadow-xs"
-            title="Split Bill & Settle Multi-Payment"
-          >
-            <Receipt className="w-3 h-3 text-[#9a7b20]" />
-            <span>Split Bill</span>
-          </button>
-
-          {/* 1-Click WhatsApp Daily Closing Summary */}
-          <button
-            type="button"
-            id="btn-pos-whatsapp-summary"
-            onClick={() => setShowWhatsAppModal(true)}
-            className="bg-[#25D366]/15 hover:bg-[#25D366]/25 text-[#128C7E] border border-[#25D366]/40 px-2 py-0.5 rounded-lg flex items-center gap-1 font-mono text-[9px] font-bold uppercase transition-all cursor-pointer shadow-xs"
-            title="Send 1-Click Daily Sales Summary to Owner via WhatsApp"
-          >
-            <MessageCircle className="w-3 h-3 text-[#25D366]" />
-            <span>Day Summary</span>
-          </button>
-        </div>
-      </div>
+    <div className="space-y-2 lg:space-y-0 lg:h-full w-full text-xs font-sans text-stone-700" id="pos-billing-portal">
 
       {/* QZ Direct Print Notification Banner */}
       <AnimatePresence>
@@ -1985,56 +1819,81 @@ export default function PosBillingPortal({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-start w-full">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-start lg:items-stretch lg:h-full w-full">
 
-        {/* LEFT COLUMN: BIG SEARCH + DYNAMIC DISH RESULTS (BLANK WHEN IDLE) + BOTTOM HORIZONTAL TABLES */}
-        <div className="lg:col-span-7 xl:col-span-8 2xl:col-span-8 flex flex-col gap-3 min-w-0 transition-all">
+        {/* LEFT COLUMN: TABLES STRIP + SEARCH + 5-COL DISH GRID */}
+        <div className="lg:col-span-8 flex flex-col gap-2.5 min-w-0 lg:h-full lg:min-h-0 transition-all">
 
-          {/* Top Bar: Mode Switcher, Active Table indicator & Utilities (Desktop Only) */}
-          <div className="hidden lg:flex bg-white p-2.5 sm:p-3 rounded-2xl border border-stone-200 shadow-xs flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              {/* View Mode Toggle: [ ⚡ Speed Search ] vs [ 🗂️ Catalog Grid ] */}
-              <div className="flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200/80">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPosViewMode("search");
-                    setTimeout(() => searchInputRef.current?.focus(), 50);
-                  }}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                    posViewMode === "search"
-                      ? "bg-stone-900 text-white shadow-xs"
-                      : "text-stone-600 hover:text-stone-900"
-                  }`}
-                >
-                  <Zap className={`w-3.5 h-3.5 ${posViewMode === "search" ? "text-amber-400 fill-amber-400" : ""}`} />
-                  <span>Speed Search</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPosViewMode("grid")}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                    posViewMode === "grid"
-                      ? "bg-stone-900 text-white shadow-xs"
-                      : "text-stone-600 hover:text-stone-900"
-                  }`}
-                >
-                  <LayoutGrid className="w-3.5 h-3.5" />
-                  <span>Catalog Grid</span>
-                </button>
-              </div>
-
-              {selectedTable && orderType === "dine-in" && (
-                <span className="hidden sm:inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-xl text-xs font-bold font-mono">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  Table T{selectedTable}
-                </span>
-              )}
+          {/* Top Bar: Tables & Parcel | Dining | Parcel | Speed Search + Manual (Desktop Only) */}
+          <div className="hidden lg:flex items-center justify-between gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-slate-200 shadow-2xs">
+              <button
+                type="button"
+                onClick={() => {
+                  setDesktopTableFilter("all");
+                  setPosViewMode("grid");
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                  posViewMode === "grid" && desktopTableFilter === "all"
+                    ? "bg-[#0F2A56] text-white shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <Layers className="w-3.5 h-3.5" />
+                <span>Tables &amp; Parcel</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDesktopTableFilter("dining");
+                  setPosViewMode("grid");
+                  setOrderType("dine-in");
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                  posViewMode === "grid" && desktopTableFilter === "dining"
+                    ? "bg-[#0F2A56] text-white shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <Utensils className="w-3.5 h-3.5" />
+                <span>Dining</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDesktopTableFilter("parcel");
+                  setPosViewMode("grid");
+                  setOrderType("takeaway");
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                  posViewMode === "grid" && desktopTableFilter === "parcel"
+                    ? "bg-[#0F2A56] text-white shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <ShoppingBag className="w-3.5 h-3.5" />
+                <span>Parcel</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPosViewMode(posViewMode === "search" ? "grid" : "search");
+                  setTimeout(() => searchInputRef.current?.focus(), 50);
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                  posViewMode === "search"
+                    ? "bg-[#0F2A56] text-white shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <Zap className={`w-3.5 h-3.5 ${posViewMode === "search" ? "text-amber-400 fill-amber-400" : ""}`} />
+                <span>Speed Search</span>
+              </button>
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-mono font-semibold text-stone-600 hidden md:inline bg-stone-100 px-2.5 py-1 rounded-lg border border-stone-200/60">
-                {menuItems.filter(i => i.available !== false).length} items
+              <span className="text-[11px] font-semibold text-slate-600 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200">
+                {menuItems.filter(i => i.available !== false).length} Items
               </span>
 
               {/* + MANUAL ITEM BUTTON */}
@@ -2051,16 +1910,120 @@ export default function PosBillingPortal({
                     () => setShowManualModal(true)
                   );
                 }}
-                className="px-3 py-1.5 bg-stone-900 hover:bg-stone-800 text-white font-sans font-bold uppercase tracking-wider text-xs rounded-xl transition-all shadow-xs cursor-pointer flex items-center gap-1.5 shrink-0"
+                className="px-3.5 py-1.5 bg-[#0F2A56] hover:bg-[#14213D] text-white font-bold text-xs rounded-xl transition-all shadow-xs cursor-pointer flex items-center gap-1.5 shrink-0"
               >
                 <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span className="hidden sm:inline">+ MANUAL</span>
+                <span>Manual</span>
               </button>
             </div>
           </div>
 
-          {/* Big Search Command Bar (Desktop Speed Search) */}
-          <div className="hidden lg:block bg-white p-3.5 sm:p-4 rounded-2xl border border-stone-200 shadow-xs space-y-2">
+          {/* Desktop Compact Horizontal Table & Parcel Chips Strip */}
+          <div className="hidden lg:flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 shrink-0">
+            {(desktopTableFilter === "all" || desktopTableFilter === "dining") &&
+              diningTables.map((table) => {
+                const activeOrd = orders.find(
+                  (o) =>
+                    isSameTable(o.tableNumber, table.tableNumber) &&
+                    o.paymentStatus !== "Paid" &&
+                    o.orderStatus !== "Cancelled"
+                );
+                const hasOrder = Boolean(activeOrd);
+                const isOccupied = table.status === "Occupied" || hasOrder;
+                const isSelected = isSameTable(selectedTable, table.tableNumber) && orderType === "dine-in";
+                return (
+                  <button
+                    key={table.id}
+                    type="button"
+                    onClick={() => {
+                      setOrderType("dine-in");
+                      handleTableChange(table.tableNumber);
+                    }}
+                    className={`min-w-[68px] px-3 py-2 rounded-xl border transition-all cursor-pointer shrink-0 flex flex-col items-center justify-center relative ${
+                      isSelected
+                        ? "bg-[#0F2A56] text-white border-[#0F2A56] shadow-sm"
+                        : isOccupied
+                        ? "bg-rose-50 text-rose-800 border-rose-200 hover:border-rose-300"
+                        : "bg-white text-slate-900 border-slate-200 hover:border-slate-300"
+                    }`}
+                  >
+                    {isSelected && (
+                      <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                    )}
+                    <span className="text-xs font-extrabold">
+                      T{table.tableNumber.replace(/^T/i, "").padStart(2, "0")}
+                    </span>
+                    <span className={`text-[10px] font-semibold ${
+                      isSelected
+                        ? "text-white/85"
+                        : hasOrder
+                        ? "text-rose-600 font-bold"
+                        : isOccupied
+                        ? "text-rose-600"
+                        : "text-emerald-600"
+                    }`}>
+                      {hasOrder ? `₹${activeOrd!.grandTotal}` : isOccupied ? "Occupied" : "Free"}
+                    </span>
+                  </button>
+                );
+              })}
+
+            {(desktopTableFilter === "all" || desktopTableFilter === "parcel") &&
+              (desktopTableFilter === "all" ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDesktopTableFilter("parcel");
+                    setOrderType("takeaway");
+                    if (parcelTables[0]) handleTableChange(parcelTables[0].tableNumber);
+                  }}
+                  className="min-w-[78px] px-3 py-2 rounded-xl border border-amber-200 bg-white hover:bg-amber-50 text-slate-900 transition-all cursor-pointer shrink-0 flex flex-col items-center justify-center"
+                >
+                  <span className="text-xs font-bold flex items-center gap-1 text-amber-800">
+                    <Package className="w-3.5 h-3.5" />
+                    <span>Parcel</span>
+                  </span>
+                  <span className="text-[10px] text-slate-500">{parcelTables.length} Tables</span>
+                </button>
+              ) : (
+                parcelTables.map((pTable, idx) => {
+                  const activeOrd = orders.find(
+                    (o) =>
+                      isSameTable(o.tableNumber, pTable.tableNumber) &&
+                      o.paymentStatus !== "Paid" &&
+                      o.orderStatus !== "Cancelled"
+                  );
+                  const hasOrder = Boolean(activeOrd);
+                  const isSelected = isSameTable(selectedTable, pTable.tableNumber) && orderType === "takeaway";
+                  return (
+                    <button
+                      key={pTable.id || `parcel-${idx}`}
+                      type="button"
+                      onClick={() => {
+                        setOrderType("takeaway");
+                        handleTableChange(pTable.tableNumber);
+                      }}
+                      className={`min-w-[76px] px-3 py-2 rounded-xl border transition-all cursor-pointer shrink-0 flex flex-col items-center justify-center ${
+                        isSelected
+                          ? "bg-[#E58145] text-white border-[#E58145] shadow-sm"
+                          : hasOrder
+                          ? "bg-rose-50 text-rose-800 border-rose-200"
+                          : "bg-amber-50/50 text-slate-900 border-amber-200"
+                      }`}
+                    >
+                      <span className="text-xs font-extrabold">P0{idx + 1}</span>
+                      <span className={`text-[10px] font-semibold ${isSelected ? "text-white/90" : hasOrder ? "text-rose-600" : "text-amber-700"}`}>
+                        {hasOrder ? `₹${activeOrd!.grandTotal}` : "Free"}
+                      </span>
+                    </button>
+                  );
+                })
+              ))}
+          </div>
+
+          {/* Big Search Command Bar (Desktop Speed Search Mode Only) */}
+          {posViewMode === "search" && (
+            <div className="hidden lg:block bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-2 shrink-0">
             <div className="relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-6 h-6 text-stone-400" />
               <input
@@ -2104,6 +2067,7 @@ export default function PosBillingPortal({
               </div>
             </div>
           </div>
+          )}
 
           {posViewMode === "search" ? (
             /* =========================================================================
@@ -2270,9 +2234,9 @@ export default function PosBillingPortal({
             /* =========================================================================
                MODE B: VISUAL CATALOG GRID WITH CATEGORY FILTERS
                ========================================================================= */
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2.5 lg:flex-1 lg:min-h-0">
               {/* Search Bar & Quick Filter Strip */}
-              <div className="bg-white p-3 rounded-2xl border border-stone-200 shadow-xs space-y-2.5">
+              <div className="bg-white p-2.5 sm:p-3 rounded-2xl border border-slate-200 shadow-2xs space-y-2 shrink-0">
                 <div className="flex gap-2 items-center">
                   {/* Main Search Input */}
                   <div className="relative flex-grow">
@@ -2340,7 +2304,7 @@ export default function PosBillingPortal({
                         onClick={() => setActiveCategory(cat)}
                         className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
                           isActive
-                            ? "bg-[#14213D] text-white shadow-xs"
+                            ? "bg-[#14213D] lg:bg-[#1D4ED8] text-white shadow-xs"
                             : "bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-200/60"
                         }`}
                       >
@@ -2356,8 +2320,9 @@ export default function PosBillingPortal({
                 </div>
               </div>
 
-              {/* Menu Catalog Grid (adapts smoothly across phone, tablet, and desktop) */}
-              <div className="grid grid-cols-3 min-[380px]:grid-cols-4 md:grid-cols-5 lg:grid-cols-3 xl:grid-cols-4 gap-1.5 sm:gap-2 md:gap-2.5 lg:overflow-y-auto lg:max-h-[calc(100vh-235px)] pb-4 pr-0.5">
+              {/* Menu Catalog Grid (scrolls internally inside wrapper so Safari never squishes cards) */}
+              <div className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto pb-4 lg:pb-1 pr-0.5">
+              <div className="grid grid-cols-3 min-[380px]:grid-cols-4 md:grid-cols-5 lg:grid-cols-4 xl:grid-cols-5 gap-1.5 sm:gap-2 md:gap-2.5">
                 {filteredMenuItems.length === 0 ? (
                   <div className="col-span-full py-16 text-center text-stone-400 bg-white rounded-2xl border border-stone-200 flex flex-col items-center justify-center gap-2">
                     <Search className="w-8 h-8 text-stone-300" />
@@ -2388,13 +2353,13 @@ export default function PosBillingPortal({
                       <div
                         key={item.id}
                         onClick={() => handleAddRegularToCart(item)}
-                        className={`p-1.5 sm:p-2 lg:p-3 rounded-xl lg:rounded-2xl border text-left transition-all duration-150 hover:shadow-md cursor-pointer group flex flex-col justify-between min-h-[104px] sm:min-h-[120px] lg:min-h-[135px] relative ${
+                        className={`p-1.5 sm:p-2 lg:p-2.5 rounded-xl lg:rounded-2xl border text-left transition-all duration-150 hover:shadow-md cursor-pointer group flex flex-col justify-between relative ${
                           isSelected
                             ? "bg-orange-50/50 lg:bg-emerald-50/20 border-[#E58145] lg:border-emerald-400 ring-1 lg:ring-2 ring-[#E58145]/40 lg:ring-emerald-500/30 shadow-xs"
                             : "bg-white border-stone-200 hover:border-stone-300 shadow-2xs"
                         }`}
                       >
-                        <div className="flex flex-col flex-1 min-h-0">
+                        <div className="flex flex-col">
                           {/* Top Row: Veg Icon & Popular Badge */}
                           <div className="flex justify-between items-center gap-1 mb-1">
                             {/* Veg / Non-Veg Icon */}
@@ -2420,9 +2385,9 @@ export default function PosBillingPortal({
                             )}
                           </div>
 
-                          {/* Optional Dish Photo (Compact Square Tile) */}
+                          {/* Optional Dish Photo (Compact Square on Mobile, Full-Width Rounded on Desktop) */}
                           {item.imageUrl && (
-                            <div className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 lg:w-20 lg:h-20 mx-auto rounded-lg lg:rounded-xl overflow-hidden bg-stone-100 mb-1 shrink-0">
+                            <div className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 lg:w-full lg:h-24 mx-auto rounded-lg lg:rounded-xl overflow-hidden bg-stone-100 mb-1 lg:mb-2 shrink-0">
                               <img
                                 src={item.imageUrl}
                                 alt={item.name}
@@ -2498,6 +2463,7 @@ export default function PosBillingPortal({
                   })
                 )}
               </div>
+              </div>
             </div>
           )}
 
@@ -2527,12 +2493,12 @@ export default function PosBillingPortal({
           </div>
         )}
 
-        {/* RIGHT COLUMN: ACTIVE BILLING CART & SETTLEMENT PANEL (Slide-up sheet on mobile, sticky column on desktop) */}
+        {/* RIGHT COLUMN: ACTIVE BILLING CART & SETTLEMENT PANEL (Slide-up sheet on mobile, full-height column on desktop) */}
         <div
           className={`${
             showMobileCartDrawer
               ? "fixed inset-0 z-50 bg-white flex flex-col max-h-screen"
-              : "hidden lg:flex lg:col-span-5 xl:col-span-4 2xl:col-span-4 bg-white border border-stone-200 rounded-2xl shadow-xs overflow-hidden flex-col lg:sticky lg:top-2 self-start max-h-[calc(100vh-125px)]"
+              : "hidden lg:flex lg:col-span-4 bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden flex-col lg:h-full lg:min-h-0"
           } transition-all`}
         >
 
@@ -2590,25 +2556,9 @@ export default function PosBillingPortal({
             </div>
           )}
 
-          {/* Sequential Bill No & Token No Counter Header (Desktop) */}
-          <div className={`${showMobileCartDrawer ? "hidden lg:flex" : "flex"} px-3 py-2 bg-stone-900 text-white items-center justify-between text-xs font-mono font-bold tracking-wider border-b border-stone-800`}>
-            <div className="flex items-center gap-1.5">
-              <span className="text-amber-400 text-[10px] font-sans uppercase">Bill No:</span>
-              <span className="bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded font-black text-xs border border-amber-400/30">
-                #{activeOrderForSelectedTable?.billNo || activeOrderForSelectedTable?.id?.replace("SR-", "") || LocalDB.getNextBillNumber()}
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-emerald-400 text-[10px] font-sans uppercase">Token No:</span>
-              <span className="bg-emerald-400/20 text-emerald-300 px-2 py-0.5 rounded font-black text-xs border border-emerald-400/30">
-                #{activeOrderForSelectedTable?.tokenNumber || activeOrderForSelectedTable?.kotNumber?.replace(/^KOT-?/i, "") || LocalDB.getNextTokenNumber()}
-              </span>
-            </div>
-          </div>
-
-          {/* Top Order Type Modern Segmented Control (Desktop) */}
-          <div className={`${showMobileCartDrawer ? "hidden lg:block" : "block"} p-2.5 bg-stone-50 border-b border-stone-200 flex-shrink-0`}>
-            <div className="grid grid-cols-2 gap-1 bg-stone-200/70 p-1 rounded-xl border border-stone-200">
+          {/* Top Order Type Modern Segmented Control (Desktop: Current Bill | Takeaway) */}
+          <div className={`${showMobileCartDrawer ? "hidden lg:block" : "block"} p-2.5 bg-white border-b border-slate-200 flex-shrink-0`}>
+            <div className="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
               {(["dine-in", "takeaway"] as const).map((type) => (
                 <button
                   key={type}
@@ -2621,15 +2571,41 @@ export default function PosBillingPortal({
                       handleTableChange("");
                     }
                   }}
-                  className={`py-1.5 rounded-lg font-bold text-[10px] tracking-wider uppercase transition-all flex items-center justify-center gap-1 cursor-pointer ${
+                  className={`py-2 rounded-lg font-bold text-xs tracking-wide transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                     orderType === type
-                      ? "bg-stone-900 text-white shadow-xs"
-                      : "text-stone-600 hover:text-stone-900 hover:bg-white/60"
+                      ? "bg-[#1D4ED8] text-white shadow-xs"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-white/70"
                   }`}
                 >
-                  <span>{type === "dine-in" ? "🍽️ Dine-In" : "🥡 Takeaway"}</span>
+                  {type === "dine-in" ? (
+                    <>
+                      <ShoppingCart className="w-3.5 h-3.5" />
+                      <span>Current Bill</span>
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBag className="w-3.5 h-3.5" />
+                      <span>Takeaway</span>
+                    </>
+                  )}
                 </button>
               ))}
+            </div>
+          </div>
+
+          {/* Sequential Bill No & Token No Counter Header (Desktop) */}
+          <div className={`${showMobileCartDrawer ? "hidden lg:flex" : "flex"} px-3.5 py-2.5 bg-white text-slate-900 items-center justify-between text-xs font-bold border-b border-slate-100 shrink-0`}>
+            <div className="flex items-center gap-1.5">
+              <span className="text-slate-500 text-xs font-semibold">Bill No:</span>
+              <span className="text-[#1D4ED8] font-black text-sm">
+                #{activeOrderForSelectedTable?.billNo || activeOrderForSelectedTable?.id?.replace("SR-", "") || LocalDB.getNextBillNumber()}
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
+              <span className="text-slate-500 text-[11px] font-semibold">Token No:</span>
+              <span className="text-slate-900 font-black text-xs">
+                #{activeOrderForSelectedTable?.tokenNumber || activeOrderForSelectedTable?.kotNumber?.replace(/^KOT-?/i, "") || LocalDB.getNextTokenNumber()}
+              </span>
             </div>
           </div>
 
@@ -3066,27 +3042,27 @@ export default function PosBillingPortal({
           </div>
 
           {/* TOTAL QUANTITY & GRAND TOTAL SUMMARY BANNER */}
-          <div className="bg-stone-900 text-white px-3.5 py-2.5 flex items-center justify-between font-mono shadow-sm flex-shrink-0">
+          <div className="bg-slate-50 text-slate-900 px-3.5 py-2.5 flex items-center justify-between border-t border-slate-200 flex-shrink-0">
             <div className="flex items-center gap-2">
-              <span className="text-stone-300 text-xs font-sans">Items:</span>
-              <span className="bg-stone-800 text-emerald-400 px-2 py-0.5 rounded-md font-bold text-xs border border-stone-700">
+              <span className="text-slate-600 text-xs font-semibold">Items:</span>
+              <span className="bg-white text-slate-900 px-2 py-0.5 rounded-md font-bold text-xs border border-slate-200">
                 {totalCartQuantity}
               </span>
               {cartTotals.itemDiscounts + cartTotals.couponDiscount > 0 && (
-                <span className="text-amber-400 text-[10px] font-sans">
+                <span className="text-emerald-700 text-[10px] font-semibold">
                   Saved ₹{cartTotals.itemDiscounts + cartTotals.couponDiscount}
                 </span>
               )}
               {cartTotals.packaging > 0 && (
-                <span className="text-amber-300 text-[10px] font-sans bg-amber-950/80 border border-amber-600/50 px-1.5 py-0.5 rounded flex items-center gap-1">
+                <span className="text-amber-800 text-[10px] font-semibold bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded flex items-center gap-1">
                   <span>+₹{cartTotals.packaging}</span>
-                  <span className="text-[9px] text-amber-200">Parcel Fee</span>
+                  <span className="text-[9px]">Parcel</span>
                 </span>
               )}
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-stone-400 text-xs font-sans">Grand Total:</span>
-              <span className="text-white font-black text-base tracking-tight text-emerald-400">
+              <span className="text-slate-600 text-xs font-semibold">Grand Total:</span>
+              <span className="text-[#0E1A30] font-black text-base tracking-tight">
                 ₹{cartTotals.grandTotal.toLocaleString("en-IN")}
               </span>
             </div>
@@ -3150,17 +3126,17 @@ export default function PosBillingPortal({
           </div>
 
           {/* DESKTOP ACTION BUTTONS */}
-          <div className="hidden lg:block p-3 bg-white border-t border-stone-200 space-y-2 flex-shrink-0">
+          <div className="hidden lg:block p-3 bg-white border-t border-slate-200 space-y-2 flex-shrink-0">
             {/* Utility row: Clear Cart & View Bill */}
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={handleClearCart}
                 disabled={cart.length === 0}
-                className={`py-1.5 px-2 rounded-xl font-bold text-[10px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 ${
+                className={`py-2 px-2 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5 border ${
                   cart.length === 0
-                    ? "bg-stone-100 text-stone-400 cursor-not-allowed border border-stone-200"
-                    : "bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer active:scale-95"
+                    ? "bg-slate-50 text-slate-400 cursor-not-allowed border-slate-200"
+                    : "bg-white hover:bg-rose-50 text-rose-600 border-slate-200 hover:border-rose-200 cursor-pointer active:scale-95"
                 }`}
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -3171,10 +3147,10 @@ export default function PosBillingPortal({
                 type="button"
                 onClick={handleOpenBillPreview}
                 disabled={cart.length === 0 || isFinalizing}
-                className={`py-1.5 px-2 rounded-xl font-bold text-[10px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 ${
+                className={`py-2 px-2 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5 border ${
                   cart.length === 0 || isFinalizing
-                    ? "bg-stone-100 text-stone-400 cursor-not-allowed border border-stone-200"
-                    : "bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300 cursor-pointer active:scale-95"
+                    ? "bg-slate-50 text-slate-400 cursor-not-allowed border-slate-200"
+                    : "bg-white hover:bg-slate-50 text-slate-800 border-slate-200 cursor-pointer active:scale-95"
                 }`}
               >
                 <Receipt className="w-3.5 h-3.5" />
@@ -3183,16 +3159,16 @@ export default function PosBillingPortal({
             </div>
 
             {/* Primary actions row: KOT & Settle */}
-            <div className="grid grid-cols-2 gap-2 pt-0.5">
+            <div className="grid grid-cols-2 gap-2">
               {/* 1. KOT BUTTON */}
               <button
                 type="button"
                 onClick={handleSaveOrder}
                 disabled={cart.length === 0 || isPrintingKOT || isFinalizing}
-                className={`py-3 px-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-xs ${
+                className={`py-2.5 px-3 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-2 border ${
                   cart.length === 0 || isPrintingKOT || isFinalizing
-                    ? "bg-stone-200 text-stone-400 cursor-not-allowed"
-                    : "bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer active:scale-98 shadow-indigo-200 hover:shadow-md"
+                    ? "bg-slate-50 text-slate-400 border-slate-200 cursor-not-allowed"
+                    : "bg-white hover:bg-slate-50 text-[#0E1A30] border-slate-200 cursor-pointer active:scale-98"
                 }`}
                 title="Print Kitchen Order Ticket"
               >
@@ -3220,15 +3196,15 @@ export default function PosBillingPortal({
                   setShowMobilePaymentModal(true);
                 }}
                 disabled={cart.length === 0 && !activeOrderForSelectedTable}
-                className={`py-3 px-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-xs ${
+                className={`py-2.5 px-3 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-2 border ${
                   cart.length === 0 && !activeOrderForSelectedTable
-                    ? "bg-stone-200 text-stone-400 cursor-not-allowed"
-                    : "bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer active:scale-98 shadow-emerald-200 hover:shadow-md"
+                    ? "bg-slate-50 text-slate-400 border-slate-200 cursor-not-allowed"
+                    : "bg-[#1D4ED8] hover:bg-[#1e40af] text-white border-[#1D4ED8] cursor-pointer active:scale-98 shadow-xs"
                 }`}
                 title="Settle Bill & Collect Payment"
               >
-                <Sparkles className="w-4 h-4" />
-                <span>Pay & Settle</span>
+                <CreditCard className="w-4 h-4" />
+                <span>Pay &amp; Settle</span>
               </button>
             </div>
 
@@ -3237,10 +3213,10 @@ export default function PosBillingPortal({
               type="button"
               onClick={handleOnlySaveAndRelease}
               disabled={(cart.length === 0 && !activeOrderForSelectedTable) || isFinalizing}
-              className={`w-full py-2.5 px-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 ${
+              className={`w-full py-2.5 px-3 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-2 ${
                 (cart.length === 0 && !activeOrderForSelectedTable) || isFinalizing
-                  ? "bg-stone-100 text-stone-400 border border-stone-200 cursor-not-allowed"
-                  : "bg-stone-900 hover:bg-stone-800 text-white shadow-xs cursor-pointer active:scale-98"
+                  ? "bg-orange-200 text-white cursor-not-allowed"
+                  : "bg-[#E58145] hover:bg-[#d16d33] text-white shadow-sm cursor-pointer active:scale-98"
               }`}
               title="Save bill as Paid without printing and release table"
             >
@@ -3251,218 +3227,6 @@ export default function PosBillingPortal({
 
         </div>
 
-      </div>
-
-      {/* 3. FIXED FULL-WIDTH STICKY BOTTOM TABLES STRIP (Desktop Only) */}
-      <div className="hidden lg:block sticky bottom-0 z-30 bg-white/95 backdrop-blur-md border border-stone-200/90 rounded-2xl p-2.5 sm:p-3 shadow-lg mt-3">
-        <div className="flex flex-col md:flex-row md:items-center gap-2.5 md:gap-4 w-full">
-          {/* Left Summary: Dining Tables & Status Badges */}
-          <div className="flex items-center justify-between md:justify-start gap-2.5 shrink-0 md:pr-4 md:border-r border-stone-200">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
-                <Layers className="w-4 h-4" />
-              </div>
-              <div>
-                <div className="flex items-center gap-1.5">
-                  <span className="font-bold text-xs sm:text-sm text-stone-900 font-serif whitespace-nowrap">
-                    Tables & Parcel
-                  </span>
-                  <span className="text-[10px] font-mono font-bold bg-stone-100 text-stone-600 px-1.5 py-0.2 rounded-full border border-stone-200">
-                    {diningTables.length} Dining + {parcelTables.length} Parcel
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 mt-0.5">
-                  <span className="text-[10px] font-semibold text-emerald-700 flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                    {diningTables.filter(t => t.status !== "Occupied" && !orders.some(o => isSameTable(o.tableNumber, t.tableNumber) && o.paymentStatus !== "Paid" && o.orderStatus !== "Cancelled")).length + parcelTables.filter(t => t.status !== "Occupied" && !orders.some(o => isSameTable(o.tableNumber, t.tableNumber) && o.paymentStatus !== "Paid" && o.orderStatus !== "Cancelled")).length} Free
-                  </span>
-                  <span className="text-[10px] font-semibold text-rose-700 flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
-                    {diningTables.filter(t => t.status === "Occupied" || orders.some(o => isSameTable(o.tableNumber, t.tableNumber) && o.paymentStatus !== "Paid" && o.orderStatus !== "Cancelled")).length + parcelTables.filter(t => t.status === "Occupied" || orders.some(o => isSameTable(o.tableNumber, t.tableNumber) && o.paymentStatus !== "Paid" && o.orderStatus !== "Cancelled")).length} Active
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {selectedTable && (
-              <span className={`inline-flex md:hidden items-center gap-1 text-white px-2 py-0.5 rounded-lg text-xs font-bold font-mono ${isParcelTable(selectedTable) ? "bg-amber-600" : "bg-emerald-600"}`}>
-                {isParcelTable(selectedTable) ? `P${selectedTable.replace(/\D/g, '') || "1"} Selected` : `T${selectedTable.replace(/^T/i, "")} Selected`}
-              </span>
-            )}
-          </div>
-
-          {/* Horizontally Scrolling Square Table Tiles (Dining Tables + 3 Parcel Tables) */}
-          <div className="flex items-center gap-2.5 overflow-x-auto pb-1 pt-0.5 no-scrollbar select-none flex-grow">
-            {diningTables.map(table => {
-              const activeOrd = orders.find(
-                o => isSameTable(o.tableNumber, table.tableNumber) &&
-                  o.paymentStatus !== "Paid" &&
-                  o.orderStatus !== "Cancelled"
-              );
-              const hasOrder = !!activeOrd;
-              const isOccupied = table.status === "Occupied" || hasOrder;
-              const isSelected = isSameTable(selectedTable, table.tableNumber) && orderType === "dine-in";
-
-
-  return (
-                <button
-                  key={table.id}
-                  type="button"
-                  onClick={() => {
-                    setOrderType("dine-in");
-                    handleTableChange(table.tableNumber);
-                  }}
-                  className={`w-[82px] h-[82px] sm:w-[88px] sm:h-[88px] shrink-0 rounded-2xl border text-center transition-all cursor-pointer flex flex-col items-center justify-between p-2 relative group ${
-                    isSelected
-                      ? "bg-emerald-600 text-white border-emerald-600 shadow-md ring-2 ring-emerald-500/40 scale-105"
-                      : isOccupied
-                        ? "bg-rose-50 hover:bg-rose-100/90 text-rose-950 border-rose-200/90 shadow-2xs"
-                        : "bg-white hover:bg-emerald-50/40 text-stone-900 border-stone-200 hover:border-emerald-300 shadow-2xs"
-                  }`}
-                >
-                  {/* Top Row: Status Dot & Capacity */}
-                  <div className="w-full flex items-center justify-between text-[10px] leading-none">
-                    <span className={`w-2 h-2 rounded-full shrink-0 ${
-                      isSelected
-                        ? "bg-white"
-                        : isOccupied
-                          ? "bg-rose-500 animate-pulse"
-                          : "bg-emerald-500"
-                    }`} />
-                    <span className={`font-mono text-[9px] font-semibold ${
-                      isSelected ? "text-white/80" : "text-stone-400"
-                    }`}>
-                      {table.capacity}p
-                    </span>
-                  </div>
-
-                  {/* Center: Large Bold Table Number */}
-                  <div className="flex flex-col items-center justify-center my-0.5">
-                    <span className={`font-mono font-black text-base sm:text-lg tracking-tight ${
-                      isSelected ? "text-white" : isOccupied ? "text-rose-950" : "text-stone-900"
-                    }`}>
-                      T{table.tableNumber.replace(/^T/i, "")}
-                    </span>
-                  </div>
-
-                  {/* Bottom Row: Amount Badge or Status */}
-                  <div className="w-full flex items-center justify-center">
-                    {hasOrder ? (
-                      <span className={`font-mono font-bold text-[10px] px-1.5 py-0.5 rounded-md truncate max-w-full ${
-                        isSelected
-                          ? "bg-white/20 text-white"
-                          : "bg-rose-100 text-rose-700 font-black"
-                      }`}>
-                        ₹{activeOrd.grandTotal}
-                      </span>
-                    ) : (
-                      <span className={`text-[10px] font-bold uppercase tracking-wider ${
-                        isSelected ? "text-white/90" : "text-emerald-600"
-                      }`}>
-                        Free
-                      </span>
-                    )}
-                  </div>
-                </button>
-              );
-            })}
-
-            {/* Divider between Dining Tables and 3 Parcel Tables */}
-            <div className="flex items-center gap-2 shrink-0 px-1 py-1">
-              <div className="w-[1.5px] h-12 bg-stone-300 rounded-full" />
-              <div className="flex flex-col justify-center">
-                <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 font-mono flex items-center gap-1">
-                  <span>📦</span>
-                  <span>PARCEL</span>
-                </span>
-                <span className="text-[8px] font-bold text-stone-500 uppercase">
-                  3 Tables
-                </span>
-              </div>
-            </div>
-
-            {/* 3 Dedicated Parcel Tables */}
-            {parcelTables.map((pTable, idx) => {
-              const activeOrd = orders.find(
-                o => isSameTable(o.tableNumber, pTable.tableNumber) &&
-                  o.paymentStatus !== "Paid" &&
-                  o.orderStatus !== "Cancelled"
-              );
-              const hasOrder = !!activeOrd;
-              const isOccupied = pTable.status === "Occupied" || hasOrder;
-              const isSelected = isSameTable(selectedTable, pTable.tableNumber) && orderType === "takeaway";
-
-
-  return (
-                <button
-                  key={pTable.id || `parcel-tbl-${idx}`}
-                  type="button"
-                  onClick={() => {
-                    setOrderType("takeaway");
-                    handleTableChange(pTable.tableNumber);
-                  }}
-                  className={`w-[82px] h-[82px] sm:w-[88px] sm:h-[88px] shrink-0 rounded-2xl border text-center transition-all cursor-pointer flex flex-col items-center justify-between p-2 relative group ${
-                    isSelected
-                      ? "bg-amber-600 text-white border-amber-600 shadow-md ring-2 ring-amber-500/40 scale-105"
-                      : isOccupied
-                        ? "bg-rose-50 hover:bg-rose-100/90 text-rose-950 border-rose-200/90 shadow-2xs"
-                        : "bg-amber-50/40 hover:bg-amber-100/60 text-stone-900 border-amber-200/90 hover:border-amber-400 shadow-2xs"
-                  }`}
-                >
-                  {/* Top Row: Status Dot & Parcel Tag */}
-                  <div className="w-full flex items-center justify-between text-[10px] leading-none">
-                    <span className={`w-2 h-2 rounded-full shrink-0 ${
-                      isSelected
-                        ? "bg-white"
-                        : isOccupied
-                          ? "bg-rose-500 animate-pulse"
-                          : "bg-amber-500"
-                    }`} />
-                    <span className={`font-mono text-[9px] font-bold flex items-center gap-0.5 ${
-                      isSelected ? "text-white/90" : "text-amber-800"
-                    }`}>
-                      <span>📦</span>
-                      <span>Parcel</span>
-                    </span>
-                  </div>
-
-                  {/* Center: Large Bold Parcel Number & Subtitle */}
-                  <div className="flex flex-col items-center justify-center my-0.5">
-                    <span className={`font-mono font-black text-base sm:text-lg tracking-tight ${
-                      isSelected ? "text-white" : isOccupied ? "text-rose-950" : "text-stone-900"
-                    }`}>
-                      P0{idx + 1}
-                    </span>
-                    <span className={`text-[8px] font-bold uppercase tracking-tight leading-none ${
-                      isSelected ? "text-white/80" : "text-stone-500"
-                    }`}>
-                      Parcel {idx + 1}
-                    </span>
-                  </div>
-
-                  {/* Bottom Row: Amount Badge or Status */}
-                  <div className="w-full flex items-center justify-center">
-                    {hasOrder ? (
-                      <span className={`font-mono font-bold text-[10px] px-1.5 py-0.5 rounded-md truncate max-w-full ${
-                        isSelected
-                          ? "bg-white/20 text-white"
-                          : "bg-rose-100 text-rose-700 font-black"
-                      }`}>
-                        ₹{activeOrd.grandTotal}
-                      </span>
-                    ) : (
-                      <span className={`text-[10px] font-bold uppercase tracking-wider ${
-                        isSelected ? "text-white/90" : "text-amber-700"
-                      }`}>
-                        Free
-                      </span>
-                    )}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
       </div>
 
       {/* ======================================================== */}

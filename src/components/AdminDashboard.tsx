@@ -7,7 +7,7 @@ import {
   BookOpen, Eye, Calculator, History, Bell, Lock, RefreshCw, TrendingUp,
   FileText, Layers, Store, MapPin, Phone, ListPlus, Sliders, RotateCcw,
   ArrowRightLeft, Receipt, Scale, Truck, PieChart, User, Database,
-  ArrowLeft, ArrowRight, ChevronRight, Monitor, Menu
+  ArrowLeft, ArrowRight, ChevronRight, Monitor, Menu, Calendar
 } from "lucide-react";
 import { jsPDF } from "jspdf";
 import { motion, AnimatePresence } from "motion/react";
@@ -1837,7 +1837,7 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F5] text-stone-850 flex flex-col font-sans select-none overflow-hidden" id="admin-hub-system">
+    <div className="min-h-screen lg:h-screen bg-[#F8F9FA] lg:bg-[#F3F6FA] text-stone-850 flex flex-col lg:flex-row font-sans select-none overflow-hidden" id="admin-hub-system">
       
       {/* Dynamic Floating Global Alerts for New Orders */}
       <div className="fixed top-5 right-5 z-50 space-y-3 max-w-sm w-full font-sans">
@@ -1889,6 +1889,158 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
           ))}
         </AnimatePresence>
       </div>
+
+      {/* DESKTOP LEFT VERTICAL NAVY SIDEBAR (lg+) */}
+      <aside className="hidden lg:flex w-20 bg-[#0E1A30] text-white flex-col items-center justify-between py-4 shrink-0 border-r border-white/10 z-30">
+        <div className="flex flex-col items-center gap-4 w-full px-2">
+          {/* WR Brand Mark */}
+          <button
+            type="button"
+            onClick={() => handleTabSelect("pos")}
+            className="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center font-black text-xl tracking-tighter text-[#E58145] hover:bg-white/10 transition-colors cursor-pointer"
+            title="WebRajya POS"
+          >
+            WR
+          </button>
+
+          {/* Primary Vertical Nav Items */}
+          <nav className="flex flex-col items-center gap-1.5 w-full mt-1">
+            {RBACService.canAccessTab("pos") && (
+              <button
+                type="button"
+                onClick={() => handleTabSelect("pos")}
+                className={`w-full py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-all cursor-pointer ${
+                  activeTab === "pos"
+                    ? "bg-[#1D4ED8] text-white shadow-sm"
+                    : "text-slate-400 hover:text-white hover:bg-white/5"
+                }`}
+              >
+                <Calculator className="w-4 h-4" />
+                <span>POS</span>
+              </button>
+            )}
+            {RBACService.canAccessTab("tables") && (
+              <button
+                type="button"
+                onClick={() => { setTablesSubTab("visual"); handleTabSelect("tables"); }}
+                className={`w-full py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-all cursor-pointer ${
+                  activeTab === "tables" || activeTab === "visual_tables"
+                    ? "bg-[#1D4ED8] text-white shadow-sm"
+                    : "text-slate-400 hover:text-white hover:bg-white/5"
+                }`}
+              >
+                <Layers className="w-4 h-4" />
+                <span>Tables</span>
+              </button>
+            )}
+            {RBACService.canAccessTab("orders") && (
+              <button
+                type="button"
+                onClick={() => handleTabSelect("orders")}
+                className={`relative w-full py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-all cursor-pointer ${
+                  activeTab === "orders" || activeTab === "history"
+                    ? "bg-[#1D4ED8] text-white shadow-sm"
+                    : "text-slate-400 hover:text-white hover:bg-white/5"
+                }`}
+              >
+                <ShoppingCart className="w-4 h-4" />
+                <span>Orders</span>
+                {orders.filter((o) => o.orderStatus === "New Order").length > 0 && (
+                  <span className="absolute top-1 right-2 bg-[#EF4444] text-white text-[8px] font-black px-1 rounded-full leading-tight">
+                    {orders.filter((o) => o.orderStatus === "New Order").length}
+                  </span>
+                )}
+              </button>
+            )}
+            {RBACService.canAccessTab("menu") && (
+              <button
+                type="button"
+                onClick={() => handleTabSelect("menu")}
+                className={`w-full py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-all cursor-pointer ${
+                  activeTab === "menu"
+                    ? "bg-[#1D4ED8] text-white shadow-sm"
+                    : "text-slate-400 hover:text-white hover:bg-white/5"
+                }`}
+              >
+                <Utensils className="w-4 h-4" />
+                <span>Menu</span>
+              </button>
+            )}
+            {RBACService.canAccessTab("reports") && (
+              <button
+                type="button"
+                onClick={() => handleTabSelect("reports")}
+                className={`w-full py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-all cursor-pointer ${
+                  activeTab === "reports" || activeTab === "analytics"
+                    ? "bg-[#1D4ED8] text-white shadow-sm"
+                    : "text-slate-400 hover:text-white hover:bg-white/5"
+                }`}
+              >
+                <TrendingUp className="w-4 h-4" />
+                <span>Reports</span>
+              </button>
+            )}
+            {RBACService.canAccessTab("catering") && (
+              <button
+                type="button"
+                onClick={() => handleTabSelect("catering")}
+                className={`w-full py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-all cursor-pointer ${
+                  activeTab === "catering"
+                    ? "bg-[#1D4ED8] text-white shadow-sm"
+                    : "text-slate-400 hover:text-white hover:bg-white/5"
+                }`}
+              >
+                <Users className="w-4 h-4" />
+                <span>Catering</span>
+              </button>
+            )}
+            {RBACService.canAccessTab("settings") && (
+              <button
+                type="button"
+                onClick={() => { setSettingsCategory("grid"); handleTabSelect("settings"); }}
+                className={`w-full py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition-all cursor-pointer ${
+                  activeTab === "settings"
+                    ? "bg-[#1D4ED8] text-white shadow-sm"
+                    : "text-slate-400 hover:text-white hover:bg-white/5"
+                }`}
+              >
+                <Settings className="w-4 h-4" />
+                <span>Settings</span>
+              </button>
+            )}
+          </nav>
+        </div>
+
+        {/* Bottom Staff & Logout */}
+        <div className="flex flex-col items-center gap-2.5 w-full px-2">
+          <div className="flex flex-col items-center text-center gap-1">
+            <div className="w-8 h-8 rounded-full bg-[#1D4ED8] text-white font-bold text-xs flex items-center justify-center border border-white/20">
+              {(activeStaff?.name || "P").charAt(0).toUpperCase()}
+            </div>
+            <div className="text-[9px] font-bold text-white leading-tight truncate max-w-[64px]">
+              {activeStaff?.role || "Owner"}
+            </div>
+            <div className="text-[8px] text-slate-400 leading-tight truncate max-w-[68px]">
+              {settings.name || "Prutha's Cafe"}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              LocalDB.addAuditLog("Admin Logout", "Authorized admin logout triggered manually", "Admin");
+              onLogout();
+            }}
+            className="w-full py-1.5 rounded-lg text-[10px] font-semibold text-slate-300 hover:text-white hover:bg-red-500/20 flex items-center justify-center gap-1 transition-colors cursor-pointer"
+            title="Logout"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Logout</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* RIGHT SHELL: HEADER + WORKSPACE */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
 
       {/* MOBILE 2.0: DEEP NAVY HEADER (< lg) */}
       <header className="lg:hidden bg-[#14213D] text-white relative z-30 shadow-md">
@@ -2006,166 +2158,98 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
         )}
       </header>
 
-      {/* Desktop Top Professional Control Strip (lg+) */}
-      <header className="hidden lg:flex bg-white border-b border-stone-200/80 py-2.5 md:py-3.5 px-4 md:px-6 items-center justify-between relative z-30 shadow-xs">
-        <div className="flex items-center gap-2 md:gap-3">
-          <button
-            type="button"
-            onClick={() => handleTabSelect(activeTab === "more" ? "pos" : "more")}
-            aria-label="Open menu and settings"
-            className="lg:hidden p-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 cursor-pointer"
-          >
-            <Menu className="w-4 h-4" />
-          </button>
-          <div className="w-8 h-8 md:w-10 md:h-10 bg-white border border-stone-200 rounded-lg md:rounded-xl flex items-center justify-center p-0.5 flex-shrink-0 shadow-2xs overflow-hidden">
-            <WebRajyaLogo className="w-full h-full object-contain" />
+      {/* Desktop Slim Top Bar (lg+) */}
+      <header className="hidden lg:flex bg-white border-b border-slate-200 py-2 px-5 items-center justify-between gap-4 relative z-30 shrink-0">
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="text-base font-black tracking-tight text-[#0E1A30] flex items-center gap-1">
+            <span>WEBRAJYA</span>
+            <span className="text-[#E58145]">POS</span>
           </div>
-          <div>
-            <h1 className="text-xs md:text-sm font-serif font-bold text-[#14213D] uppercase tracking-wider flex items-center gap-1.5">
-              <span>{settings.name || "Prutha's Cafe"}</span>
-              <span className="text-[8px] md:text-[9px] font-mono text-[#E58145] bg-orange-50 border border-[#E58145]/30 px-1.5 py-0.5 rounded font-bold">WEBRAJYA POS</span>
-            </h1>
-            <p className="text-[8px] md:text-[10px] text-[#777777] font-mono tracking-wide uppercase mt-0.5">
-              {activeStaff?.name || "Owner"} • {activeStaff?.role || "Owner"}
-            </p>
+          <div className="h-6 w-[1px] bg-slate-200" />
+          <div className="flex items-center gap-2">
+            <div className="w-7 h-7 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-[#C67C4E]">
+              <Store className="w-3.5 h-3.5" />
+            </div>
+            <div>
+              <div className="text-xs font-bold text-slate-900 leading-tight">
+                {settings.name || "Prutha's Cafe"}
+              </div>
+              <div className="text-[10px] text-slate-500 leading-tight">
+                Restaurant Control Hub
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Top Horizontal Navigation Bar */}
-        <div className="hidden lg:flex items-center gap-1 bg-stone-100/90 p-1 rounded-xl border border-stone-200/80 mx-2">
-          {RBACService.canAccessTab("analytics") && (
+        {/* Center Global Search Shortcut */}
+        <div className="flex-1 max-w-md">
           <button
             type="button"
-            onClick={() => handleTabSelect("analytics")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === "analytics" ? "bg-[#C67C4E] text-white shadow-2xs" : "text-stone-600 hover:text-stone-900 hover:bg-stone-200/60"
-            }`}
+            onClick={() => {
+              if (activeTab !== "pos") handleTabSelect("pos");
+              setTimeout(() => {
+                const el = document.querySelector<HTMLInputElement>('#pos-billing-portal input[placeholder*="Search dishes"]');
+                el?.focus();
+              }, 50);
+            }}
+            className="w-full px-3.5 py-2 rounded-xl bg-slate-100/80 hover:bg-slate-100 border border-slate-200/80 flex items-center gap-2 text-xs text-slate-500 cursor-pointer transition-colors text-left"
           >
-            <BarChart3 className="w-3.5 h-3.5" />
-            <span>Dashboard</span>
+            <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <span className="truncate">Search dishes or item code... (e.g. paneer, pizza)</span>
           </button>
-          )}
-          {RBACService.canAccessTab("pos") && (
-          <button
-            type="button"
-            onClick={() => handleTabSelect("pos")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === "pos" ? "bg-[#C67C4E] text-white shadow-2xs" : "text-stone-600 hover:text-stone-900 hover:bg-stone-200/60"
-            }`}
-          >
-            <Calculator className="w-3.5 h-3.5" />
-            <span>POS Billing</span>
-          </button>
-          )}
-          {RBACService.canAccessTab("tables") && (
-          <button
-            type="button"
-            onClick={() => { setTablesSubTab("visual"); handleTabSelect("tables"); }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-              (activeTab === "tables" || activeTab === "visual_tables") && tablesSubTab === "visual"
-                ? "bg-[#C67C4E] text-white shadow-2xs"
-                : "text-stone-600 hover:text-stone-900 hover:bg-stone-200/60"
-            }`}
-          >
-            <Layers className="w-3.5 h-3.5" />
-            <span>Tables</span>
-          </button>
-          )}
-          {RBACService.canAccessTab("orders") && (
-          <button
-            type="button"
-            onClick={() => handleTabSelect("orders")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === "orders" || activeTab === "history" ? "bg-[#C67C4E] text-white shadow-2xs" : "text-stone-600 hover:text-stone-900 hover:bg-stone-200/60"
-            }`}
-          >
-            <ShoppingCart className="w-3.5 h-3.5" />
-            <span>Orders</span>
-          </button>
-          )}
-          {RBACService.canAccessTab("menu") && (
-          <button
-            type="button"
-            onClick={() => handleTabSelect("menu")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === "menu" ? "bg-[#C67C4E] text-white shadow-2xs" : "text-stone-600 hover:text-stone-900 hover:bg-stone-200/60"
-            }`}
-          >
-            <Utensils className="w-3.5 h-3.5" />
-            <span>Menu</span>
-          </button>
-          )}
-          {RBACService.canAccessTab("reports") && (
-          <button
-            type="button"
-            onClick={() => handleTabSelect("reports")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === "reports" ? "bg-[#C67C4E] text-white shadow-2xs" : "text-stone-600 hover:text-stone-900 hover:bg-stone-200/60"
-            }`}
-          >
-            <TrendingUp className="w-3.5 h-3.5" />
-            <span>Reports</span>
-          </button>
-          )}
-          {RBACService.canAccessTab("catering") && (
-          <button
-            type="button"
-            onClick={() => handleTabSelect("catering")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === "catering" ? "bg-[#C67C4E] text-white shadow-2xs" : "text-stone-600 hover:text-stone-900 hover:bg-stone-200/60"
-            }`}
-          >
-            <Users className="w-3.5 h-3.5" />
-            <span>Catering</span>
-          </button>
-          )}
-          {RBACService.canAccessTab("settings") && (
-          <button
-            type="button"
-            onClick={() => { setSettingsCategory("grid"); handleTabSelect("settings"); }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === "settings" ? "bg-[#C67C4E] text-white shadow-2xs" : "text-stone-600 hover:text-stone-900 hover:bg-stone-200/60"
-            }`}
-          >
-            <Settings className="w-3.5 h-3.5" />
-            <span>Settings</span>
-          </button>
-          )}
         </div>
 
-        {/* Diagnostic controls & audio alert toggle */}
-        <div className="flex items-center gap-2 md:gap-3 text-xs font-mono">
-          {/* Install App / Download Windows App */}
+        {/* Right Status & Quick Actions */}
+        <div className="flex items-center gap-2.5 text-xs shrink-0">
+          <div className="hidden xl:flex items-center gap-1.5 text-slate-600 font-medium bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl">
+            <Calendar className="w-3.5 h-3.5 text-slate-400" />
+            <span>
+              {new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })} •{" "}
+              {new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+            </span>
+          </div>
+
+          {RBACService.canAccessTab("printers") && (
+            <button
+              type="button"
+              onClick={() => handleTabSelect("printers")}
+              className="p-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
+              title="Printer Settings"
+            >
+              <Printer className="w-4 h-4" />
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setSoundEnabled(!soundEnabled)}
+            className="p-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-slate-500 hover:text-slate-900 transition-colors cursor-pointer"
+            title={soundEnabled ? "Disable audio alerts" : "Enable audio alerts"}
+          >
+            {soundEnabled ? <Volume2 className="w-4 h-4 text-[#C67C4E]" /> : <VolumeX className="w-4 h-4 text-slate-400" />}
+          </button>
+
           {!pwaInstall.isInstalled && (
             <button
               type="button"
               onClick={() => pwaInstall.triggerInstall(pwaInstall.isDesktop ? "windows" : "mobile")}
-              className="hidden lg:flex p-1.5 md:px-3 md:py-1.5 bg-gradient-to-r from-amber-600 to-[#C67C4E] hover:from-amber-700 hover:to-[#b06a3f] text-white rounded-lg transition-all items-center gap-1.5 cursor-pointer font-bold shadow-2xs"
-              title={pwaInstall.isDesktop ? "Download WebRajya Windows App (.exe) or Install" : "Install WebRajya POS on Android or iOS"}
+              className="px-3 py-1.5 bg-[#E58145] hover:bg-[#d16d33] text-white rounded-xl transition-all flex items-center gap-1.5 cursor-pointer font-bold shadow-2xs"
+              title="Download Windows App (.exe)"
             >
               <Download className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{pwaInstall.isDesktop ? "Download App (.exe)" : "Install App"}</span>
+              <span className="hidden xl:inline">{pwaInstall.isDesktop ? "App (.exe)" : "Install"}</span>
             </button>
           )}
 
-          {/* Sound settings */}
           <button
-            onClick={() => setSoundEnabled(!soundEnabled)}
-            className="p-1.5 md:p-2 bg-stone-50 hover:bg-stone-100 border border-stone-200 rounded-lg text-stone-500 hover:text-stone-950 transition-colors cursor-pointer"
-            title={soundEnabled ? "Disable audio alerts" : "Enable audio alerts"}
+            type="button"
+            onClick={() => { setSettingsCategory("grid"); handleTabSelect("settings"); }}
+            className="flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 cursor-pointer"
+            title="Account & Settings"
           >
-            {soundEnabled ? <Volume2 className="w-3.5 h-3.5 md:w-4 md:h-4 text-[#aa7c11]" /> : <VolumeX className="w-3.5 h-3.5 md:w-4 md:h-4 text-stone-400" />}
-          </button>
-
-          <button
-            onClick={() => {
-              LocalDB.addAuditLog("Admin Logout", "Authorized admin logout triggered manually", "Admin");
-              onLogout();
-            }}
-            className="p-1.5 md:px-3.5 md:py-1.5 bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 rounded-lg transition-colors flex items-center gap-1 cursor-pointer font-bold"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Logout</span>
+            <span className="w-7 h-7 rounded-full bg-[#0E1A30] text-white font-bold text-xs flex items-center justify-center">
+              {(activeStaff?.name || "P").charAt(0).toUpperCase()}
+            </span>
           </button>
         </div>
       </header>
@@ -2174,8 +2258,8 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
       <div className="flex-grow flex flex-col overflow-hidden">
 
         {/* Core Main Sheet Content Scroll area */}
-        <main className="flex-1 overflow-y-auto p-3 sm:p-4 lg:p-5 pb-36 lg:pb-5 bg-[#F8F9FA] lg:bg-[#FAF9F5]">
-          <div className={`mx-auto ${activeTab === "pos" ? "max-w-[1680px] w-full space-y-3 sm:space-y-4" : "max-w-6xl w-full space-y-6"}`}>
+        <main className={`flex-1 ${activeTab === "pos" ? "overflow-y-auto lg:overflow-hidden" : "overflow-y-auto"} p-3 sm:p-4 lg:p-3.5 pb-36 lg:pb-3.5 bg-[#F8F9FA] lg:bg-[#F3F6FA]`}>
+          <div className={`mx-auto ${activeTab === "pos" ? "max-w-[1680px] w-full lg:h-full space-y-3 sm:space-y-3" : "max-w-6xl w-full space-y-6"}`}>
 
             {/* TAB CONTENT: MOBILE 2.0 MORE & SETTINGS HUB */}
             {activeTab === "more" && (
@@ -5538,6 +5622,8 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
 
           </div>
         </main>
+
+      </div>
 
       </div>
 
